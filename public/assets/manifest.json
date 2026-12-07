@@ -1,0 +1,171 @@
+{
+  "ground": [
+    {
+      "file": "background_t2_0000_0470_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_0564_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_0658_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_0752_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_0846_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_0940_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1034_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1128_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1222_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1316_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1410_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1504_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1598_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1692_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1786_90x90.png",
+      "w": 90,
+      "h": 90
+    },
+    {
+      "file": "background_t2_0000_1880_90x90.png",
+      "w": 90,
+      "h": 90
+    }
+  ],
+  "decor": [
+    {
+      "file": "background_t0_0661_0466_34x33.png",
+      "w": 34,
+      "h": 33
+    },
+    {
+      "file": "background_t0_0777_0000_38x27.png",
+      "w": 38,
+      "h": 27
+    },
+    {
+      "file": "background_t0_1390_1843_50x56.png",
+      "w": 50,
+      "h": 56
+    },
+    {
+      "file": "background_t0_1433_0160_30x27.png",
+      "w": 30,
+      "h": 27
+    },
+    {
+      "file": "background_t0_1728_0628_32x46.png",
+      "w": 32,
+      "h": 46
+    },
+    {
+      "file": "background_t0_1832_0000_32x27.png",
+      "w": 32,
+      "h": 27
+    },
+    {
+      "file": "background_t0_1897_0330_34x33.png",
+      "w": 34,
+      "h": 33
+    },
+    {
+      "file": "background_t0_2015_0411_35x29.png",
+      "w": 35,
+      "h": 29
+    },
+    {
+      "file": "background_t1_0002_0126_29x28.png",
+      "w": 29,
+      "h": 28
+    },
+    {
+      "file": "background_t1_0196_0202_26x24.png",
+      "w": 26,
+      "h": 24
+    },
+    {
+      "file": "background_t1_0228_0200_45x38.png",
+      "w": 45,
+      "h": 38
+    },
+    {
+      "file": "background_t1_0228_0250_29x31.png",
+      "w": 29,
+      "h": 31
+    },
+    {
+      "file": "background_t1_0228_0284_27x25.png",
+      "w": 27,
+      "h": 25
+    },
+    {
+      "file": "background_t1_0232_0166_38x27.png",
+      "w": 38,
+      "h": 27
+    },
+    {
+      "file": "background_t1_0242_0002_28x27.png",
+      "w": 28,
+      "h": 27
+    },
+    {
+      "file": "background_t1_0278_0079_27x25.png",
+      "w": 27,
+      "h": 25
+    },
+    {
+      "file": "tree2.png",
+      "w": 32,
+      "h": 32
+    }
+  ]
+}

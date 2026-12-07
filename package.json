@@ -1,0 +1,30 @@
+{
+  "name": "settleville",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Settleville — bongeszos telepes-strategia: falu, foldmuveles es rajtautes",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "assets": "node tools/build-assets.mjs",
+    "predev": "node tools/build-assets.mjs && node tools/copy-flags.mjs",
+    "prebuild": "node tools/build-assets.mjs && node tools/copy-flags.mjs",
+    "server": "node server/index.mjs",
+    "dev:mp": "node server/index.mjs & vite",
+    "flags": "node tools/copy-flags.mjs",
+    "landing": "node tools/build-landing.mjs"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-flagpack": "^2.0.6",
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}

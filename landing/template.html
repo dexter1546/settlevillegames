@@ -1,0 +1,567 @@
+<title>Settleville</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400;9..144,600;9..144,700&family=DM+Mono:wght@400;500&display=swap">
+
+<style>
+  /* ================================================================ tokenek
+     Vilagos = nappal, sotet = ejszaka. A jatekban is ez a ket allapot van,
+     szoval a temavaltas nem dekoracio: a falu maga is megeli mindkettot. */
+  :root {
+    --ground:  #ece5d2;
+    --ink:     #1e241a;
+    --ink-soft:#5a6450;
+    --line:    #cec5a9;
+    --card:    #f5f1e4;
+    --wheat:   #e3c457;
+    --accent:  #9a6d12;
+    --scrim:   236, 229, 210;
+    --grain:   .035;
+    --shadow:  0 1px 2px rgba(30,36,26,.05), 0 10px 30px rgba(30,36,26,.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:  #121a14;
+      --ink:     #e9efe1;
+      --ink-soft:#9caa93;
+      --line:    #2a352a;
+      --card:    #1a221a;
+      --wheat:   #e6c95f;
+      --accent:  #e6c95f;
+      --scrim:   18, 26, 20;
+      --grain:   .05;
+      --shadow:  0 1px 2px rgba(0,0,0,.45), 0 12px 34px rgba(0,0,0,.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:  #121a14;
+    --ink:     #e9efe1;
+    --ink-soft:#9caa93;
+    --line:    #2a352a;
+    --card:    #1a221a;
+    --wheat:   #e6c95f;
+    --accent:  #e6c95f;
+    --scrim:   18, 26, 20;
+    --grain:   .05;
+    --shadow:  0 1px 2px rgba(0,0,0,.45), 0 12px 34px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "DM Mono", ui-monospace, monospace;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* szemcse: a lap anyagot kap, nem uveglap marad */
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: var(--grain);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .stage { position: fixed; inset: 0; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* a falu latszik, de a szoveg alatt megnyugszik */
+  .scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg,
+      rgba(var(--scrim), .88) 0%,
+      rgba(var(--scrim), .45) 17%,
+      rgba(var(--scrim), 0) 34%,
+      rgba(var(--scrim), 0) 60%,
+      rgba(var(--scrim), .5) 80%,
+      rgba(var(--scrim), .92) 100%);
+  }
+
+  .center {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    padding: clamp(1.2rem, 4vh, 2.8rem) 1.5rem clamp(4.2rem, 9vh, 5.6rem);
+  }
+
+  h1 { margin: 0; line-height: 0; }
+  h1 img {
+    display: block;
+    width: min(21rem, 58vw);
+    height: auto;
+    filter: drop-shadow(0 10px 22px rgba(20, 30, 16, .38));
+  }
+
+  .line {
+    margin: 0;
+    max-width: 30ch;
+    text-shadow: 0 1px 12px rgba(var(--scrim), .9), 0 1px 3px rgba(var(--scrim), .8);
+    font-size: clamp(.95rem, .88rem + .38vw, 1.22rem);
+    line-height: 1.55;
+    letter-spacing: .01em;
+    color: var(--ink-soft);
+  }
+  .line b { color: var(--ink); font-weight: 500; }
+
+  .controls {
+    position: fixed; right: 1rem; top: 1rem; z-index: 5;
+    display: flex; align-items: center; gap: .5rem;
+  }
+
+  .langs {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(6px);
+  }
+  .langs button {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: .78rem;
+    letter-spacing: .08em;
+    padding: .52rem .7rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .langs button:hover { color: var(--ink); }
+  .langs button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--wheat) 30%, transparent);
+    color: var(--ink);
+  }
+
+  .theme-btn {
+    width: 2.35rem; height: 2.35rem; border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    color: var(--ink);
+    cursor: pointer; font-size: 1rem; line-height: 1;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(6px);
+  }
+  .langs button:focus-visible,
+  .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* lassu belepes: eloszor a nev, aztan a vonal, vegul a mondat */
+  .fade { opacity: 0; transform: translateY(10px); animation: rise .9s cubic-bezier(.2,.7,.3,1) forwards; }
+  .d1 { animation-delay: .15s; }
+  .d2 { animation-delay: .45s; }
+  .d3 { animation-delay: .65s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade { animation: none; opacity: 1; transform: none; }
+  }
+</style>
+
+<div class="controls">
+  <div class="langs" role="group" id="langs">
+    <button data-lang="en" lang="en">EN</button>
+    <button data-lang="hu" lang="hu">HU</button>
+  </div>
+  <button class="theme-btn" id="themeBtn">◐</button>
+</div>
+
+<div class="stage">
+  <canvas id="village" aria-label="Izometrikus falu, ahogy telik felette a nap"></canvas>
+  <div class="scrim"></div>
+</div>
+
+<main class="center">
+  <h1 class="fade d1"><img id="logo" alt="Settleville"></h1>
+  <p class="line fade d3" id="line"></p>
+</main>
+
+
+<script>
+  /* A beágyazott képek (logó + épületek). A `npm run landing` teszi ide, és
+     szándékosan a legkülső szinten van, hogy a lap minden része lássa. */
+  /*__SPRITES__*/
+
+  /* ------------------------------------------- logó és favicon egy forrásból */
+  (function () {
+    if (typeof SPRITE_DATA === 'undefined' || !SPRITE_DATA.logo) return;
+    var src = SPRITE_DATA.logo.src;
+    var img = document.getElementById('logo');
+    if (img) img.src = src;
+    var link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/png';
+    link.href = src;          // ugyanaz az adat, nem tölt be újra
+    document.head.appendChild(link);
+  })();
+
+  /* ------------------------------------------------------------ nyelvválasztó
+     Alapból angol. A választást megjegyezzük, hogy legközelebb az fogadjon. */
+  var TEXT = {
+    en: {
+      line: 'Coming soon — <b>the best game in the world</b>.',
+      theme: 'Day / night',
+      themeAria: 'Switch between day and night',
+      langAria: 'Language',
+    },
+    hu: {
+      line: 'Hamarosan érkezik <b>a világ legjobb játéka</b>.',
+      theme: 'Nappal / éjszaka',
+      themeAria: 'Nappal és éjszaka váltása',
+      langAria: 'Nyelv',
+    },
+  };
+
+  (function () {
+    var STORE = 'settleville:lang';
+    var line = document.getElementById('line');
+    var themeBtn = document.getElementById('themeBtn');
+    var group = document.getElementById('langs');
+    var buttons = group.querySelectorAll('button');
+
+    function apply(code) {
+      var t = TEXT[code] || TEXT.en;
+      line.innerHTML = t.line;
+      line.setAttribute('lang', code);
+      themeBtn.title = t.theme;
+      themeBtn.setAttribute('aria-label', t.themeAria);
+      group.setAttribute('aria-label', t.langAria);
+      document.documentElement.setAttribute('lang', code);
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', buttons[i].dataset.lang === code ? 'true' : 'false');
+      }
+      try { localStorage.setItem(STORE, code); } catch (e) { /* mindegy */ }
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem(STORE); } catch (e) { /* mindegy */ }
+    apply(TEXT[saved] ? saved : 'en');
+
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () { apply(this.dataset.lang); });
+    }
+  })();
+
+  /* ------------------------------------------------------------ téma váltó */
+  (function () {
+    var btn = document.getElementById('themeBtn');
+    var root = document.documentElement;
+    btn.addEventListener('click', function () {
+      var now = root.getAttribute('data-theme');
+      if (!now) now = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', now === 'dark' ? 'light' : 'dark');
+    });
+  })();
+
+  /* --------------------------------------------------- élő izometrikus falu
+     Ugyanaz a 2:1-es vetület, amit a játék motorja használ. A nap végigfut a
+     falu felett: a vetés nő, beérik, learatják, az emberek járkálnak. */
+  (function () {
+    var canvas = document.getElementById('village');
+    var ctx = canvas.getContext('2d');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var TW = 62, TH = 31;
+
+    function isoX(x, y) { return (x - y) * (TW / 2); }
+    function isoY(x, y) { return (x + y) * (TH / 2); }
+
+    var ROWS = 11, COLS = 11;
+
+    // A falu kirakasa. Eloszor az EPULETEK kerulnek le, aztan a foldek es a
+    // fak — de csak oda, ahol tenylegesen szabad a hely. Igy nem fordulhat
+    // elo, hogy a Kobanya a szantofoldre kerul.
+    var BUILDINGS = [
+      { key: 'townhall',   c: 4, r: 3, size: 2 },
+      { key: 'house',      c: 1, r: 1, size: 2 },
+      { key: 'house',      c: 7, r: 1, size: 2 },
+      { key: 'storehouse', c: 7, r: 4, size: 2 },
+      { key: 'lumberjack', c: 1, r: 7, size: 2 },
+      { key: 'quarry',     c: 8, r: 7, size: 2 },
+      { key: 'hunter',     c: 4, r: 8, size: 2 },
+    ];
+
+    // foglaltsag: minden epulet alaprajza
+    var taken = {};
+    function mark(c, r) { taken[c + ':' + r] = true; }
+    function free(c, r) {
+      return c >= 0 && r >= 0 && c < COLS && r < ROWS && !taken[c + ':' + r];
+    }
+    for (var bi0 = 0; bi0 < BUILDINGS.length; bi0++) {
+      var bb = BUILDINGS[bi0];
+      for (var dy = 0; dy < bb.size; dy++) {
+        for (var dx = 0; dx < bb.size; dx++) mark(bb.c + dx, bb.r + dy);
+      }
+    }
+
+    // szantofold-tablak: csak a szabad kockakra kerulnek
+    var FIELD_BLOCKS = [
+      { c: 1, r: 4, w: 3, h: 2 },
+      { c: 6, r: 7, w: 2, h: 2 },
+    ];
+    var FIELDS = [];
+    for (var fb = 0; fb < FIELD_BLOCKS.length; fb++) {
+      var blk = FIELD_BLOCKS[fb];
+      for (var yy = 0; yy < blk.h; yy++) {
+        for (var xx = 0; xx < blk.w; xx++) {
+          var fc = blk.c + xx, fr = blk.r + yy;
+          if (!free(fc, fr)) continue;
+          mark(fc, fr);
+          FIELDS.push({ c: fc, r: fr });
+        }
+      }
+    }
+
+    // fak a szelekre, szinten csak szabad helyre
+    var TREE_SPOTS = [
+      [0, 0], [3, 0], [10, 0], [0, 3], [10, 3], [0, 6], [10, 6],
+      [5, 6], [0, 10], [3, 10], [7, 10], [10, 10], [2, 2], [9, 9],
+    ];
+    var TREES = [];
+    for (var ts = 0; ts < TREE_SPOTS.length; ts++) {
+      var tc = TREE_SPOTS[ts][0], tr = TREE_SPOTS[ts][1];
+      if (!free(tc, tr)) continue;
+      mark(tc, tr);
+      TREES.push([tc, tr]);
+    }
+
+    var sprites = {};
+    for (var key in SPRITE_DATA) {
+      (function (k) {
+        var rec = { img: new Image(), w: SPRITE_DATA[k].w, h: SPRITE_DATA[k].h, ready: false };
+        sprites[k] = rec;
+        // a kezeloket a src ELE kell kotni, kulonben lemaradhatunk az esemenyrol
+        rec.img.onload = function () { rec.ready = true; };
+        rec.img.onerror = function () { rec.ready = false; };
+        rec.img.src = SPRITE_DATA[k].src;
+        if (rec.img.complete && rec.img.naturalWidth) rec.ready = true;
+      })(key);
+    }
+
+    var crops = [], folk = [];
+    for (var ci = 0; ci < FIELDS.length; ci++) {
+      crops.push({ r: FIELDS[ci].r, c: FIELDS[ci].c, t: Math.random() });
+    }
+    for (var i = 0; i < 8; i++) {
+      folk.push({
+        x: 1 + Math.random() * (COLS - 2),
+        y: 1 + Math.random() * (ROWS - 2),
+        tx: 1 + Math.random() * (COLS - 2),
+        ty: 1 + Math.random() * (ROWS - 2),
+        hue: i % 3,
+      });
+    }
+
+    var dpr = 1, W = 0, H = 0;
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.max(1, window.innerWidth);
+      H = Math.max(1, window.innerHeight);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // ket szin kozotti atmenet: igy nincs ugras nappal es ejjel kozott
+    var DAY_SKY = [[191, 220, 234], [230, 224, 203]];
+    var NIGHT_SKY = [[22, 35, 58], [16, 26, 22]];
+    function mix(a, b, t) {
+      return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ','
+        + Math.round(a[1] + (b[1] - a[1]) * t) + ','
+        + Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+    }
+
+    function diamond(px, py) {
+      ctx.beginPath();
+      ctx.moveTo(px, py - TH / 2);
+      ctx.lineTo(px + TW / 2, py);
+      ctx.lineTo(px, py + TH / 2);
+      ctx.lineTo(px - TW / 2, py);
+      ctx.closePath();
+    }
+
+    function shadow(px, py, w) {
+      ctx.fillStyle = 'rgba(20,40,18,.15)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, w, w * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Egy epuletkep kirajzolasa: a kep ALJA a telek also sarkahoz igazodik,
+    // pontosan ugy, ahogy a jatek motorja csinalja.
+    function drawSprite(key, c, r, size) {
+      var sp = sprites[key];
+      if (!sp || !sp.ready) return false;
+      var px = ox + isoX(c, r);
+      var py = oy + isoY(c, r);
+      var sw = size * TW * 1.04;
+      var sh = sw * (sp.h / sp.w);
+      var bottom = py + size * TH / 2;
+      shadow(px, bottom - TH * 0.3, sw * 0.34);
+      ctx.drawImage(sp.img, px - sw / 2, bottom - sh + 3, sw, sh);
+      return true;
+    }
+
+    function tree(px, py) {
+      shadow(px, py + 2, 12);
+      ctx.fillStyle = '#7a5233';
+      ctx.fillRect(px - 2.6, py - 17, 5.2, 18);
+      ctx.fillStyle = '#4a8c3c';
+      ctx.beginPath(); ctx.arc(px, py - 25, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5cab48';
+      ctx.beginPath(); ctx.arc(px - 5, py - 31, 8.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function person(px, py, hue) {
+      shadow(px, py + 1, 5);
+      var colors = ['#4a90ff', '#e8dcbe', '#c9553a'];
+      ctx.fillStyle = colors[hue];
+      ctx.beginPath();
+      ctx.moveTo(px - 3.4, py); ctx.quadraticCurveTo(px - 3.8, py - 9.5, px, py - 11);
+      ctx.quadraticCurveTo(px + 3.8, py - 9.5, px + 3.4, py);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffe0bd';
+      ctx.beginPath(); ctx.arc(px, py - 13.6, 3.4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // lagy be- es kifutas: a hajnal es az alkonyat nem torik meg
+    function ease(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+
+    function darknessAt(p) {
+      if (p < 0.10) return 1 - ease(p / 0.10);        // hajnal: vilagosodik
+      if (p < 0.56) return 0;                          // nappal
+      if (p < 0.72) return ease((p - 0.56) / 0.16);    // alkonyat: sotetedik
+      if (p < 0.92) return 1;                          // ejszaka
+      return 1 - ease((p - 0.92) / 0.08);              // kesoi hajnal
+    }
+
+    var start = performance.now();
+    var CYCLE = 72000;
+    var last = start;
+    var ox = 0, oy = 0;
+
+    function frame(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var p = reduce ? 0.3 : ((((now - start) / CYCLE) + 0.2) % 1);
+      var dark = darknessAt(p);
+
+      ctx.clearRect(0, 0, W, H);
+
+      var sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, mix(DAY_SKY[0], NIGHT_SKY[0], dark));
+      sky.addColorStop(1, mix(DAY_SKY[1], NIGHT_SKY[1], dark));
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      ox = W / 2;
+      oy = H / 2 - (COLS + ROWS) * TH / 4 + 24;
+
+      // ---- talaj
+      for (var r = 0; r < ROWS; r++) {
+        for (var c = 0; c < COLS; c++) {
+          var px = ox + isoX(c, r), py = oy + isoY(c, r);
+          if (px < -TW * 2 || px > W + TW * 2 || py < -TH * 4 || py > H + TH * 4) continue;
+          diamond(px, py);
+          ctx.fillStyle = ((r + c) % 2) ? '#6fae43' : '#79ba4c';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(28,52,24,.13)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      // ---- szantofoldek a sajat kepukkel, rajtuk a vetes
+      for (var i2 = 0; i2 < crops.length; i2++) {
+        var cr = crops[i2];
+        var cx2 = ox + isoX(cr.c, cr.r), cy2 = oy + isoY(cr.c, cr.r);
+        if (!drawSprite('field', cr.c, cr.r, 1)) {
+          diamond(cx2, cy2);
+          ctx.fillStyle = '#8a6239';
+          ctx.fill();
+        }
+        if (!reduce) { cr.t += dt * 0.1; if (cr.t > 1.35) cr.t = 0; }
+        var k = Math.min(1, cr.t), ripe = k >= 1;
+        for (var a = 0; a < 3; a++) {
+          for (var b = 0; b < 3; b++) {
+            var fx = cx2 + (a - 1) * 13 + (b - 1) * 13;
+            var fy = cy2 + (a - 1) * 6.5 - (b - 1) * 6.5;
+            var hgt = 17 * Math.max(0.14, k);
+            ctx.strokeStyle = ripe ? '#e3c457' : '#5aa245';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - hgt); ctx.stroke();
+            if (ripe) {
+              ctx.fillStyle = '#efd06a';
+              ctx.beginPath(); ctx.ellipse(fx, fy - hgt - 2, 2.6, 4, 0, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+      }
+
+      // ---- epuletek, fak, emberek: hatulrol elore
+      var items = [];
+      for (var bi = 0; bi < BUILDINGS.length; bi++) {
+        var bd = BUILDINGS[bi];
+        items.push({ d: bd.r + bd.c + (bd.size - 1) * 0.5, kind: 'b', b: bd });
+      }
+      for (var ti = 0; ti < TREES.length; ti++) {
+        items.push({ d: TREES[ti][1] + TREES[ti][0], kind: 't', x: TREES[ti][0], y: TREES[ti][1] });
+      }
+      for (var f = 0; f < folk.length; f++) {
+        var pn = folk[f];
+        if (!reduce) {
+          var dx = pn.tx - pn.x, dy = pn.ty - pn.y;
+          var dist = Math.hypot(dx, dy);
+          if (dist < 0.15) {
+            pn.tx = 1 + Math.random() * (COLS - 2);
+            pn.ty = 1 + Math.random() * (ROWS - 2);
+          } else {
+            pn.x += (dx / dist) * dt * 0.75;
+            pn.y += (dy / dist) * dt * 0.75;
+          }
+        }
+        items.push({ d: pn.x + pn.y, kind: 'p', x: pn.x, y: pn.y, hue: pn.hue });
+      }
+      items.sort(function (m, n) { return m.d - n.d; });
+
+      for (var it = 0; it < items.length; it++) {
+        var o = items[it];
+        if (o.kind === 'b') {
+          drawSprite(o.b.key, o.b.c, o.b.r, o.b.size);
+        } else {
+          var bx = ox + isoX(o.x, o.y), by = oy + isoY(o.x, o.y);
+          if (bx < -TW * 2 || bx > W + TW * 2) continue;
+          if (o.kind === 't') tree(bx, by);
+          else person(bx, by, o.hue);
+        }
+      }
+
+      // ---- éjszaka
+      if (dark > 0.002) {
+        ctx.fillStyle = 'rgba(16, 28, 52, ' + (dark * 0.5).toFixed(3) + ')';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      if (!reduce) requestAnimationFrame(frame);
+      else setTimeout(function () { frame(performance.now()); }, 400);
+    }
+
+    if (reduce) frame(performance.now());
+    else requestAnimationFrame(frame);
+  })();
+</script>
